@@ -1,0 +1,269 @@
+{
+  "version": "1.0.0",
+  "id": "east-godavari-offline-vector-v1",
+  "district": "East Godavari, Andhra Pradesh",
+  "attribution": "FloodConnect Open Vector Reference · East Godavari",
+  "bounds": {
+    "minLat": 16.70,
+    "maxLat": 17.30,
+    "minLng": 81.58,
+    "maxLng": 82.12
+  },
+  "floodplainZones": [
+    {
+      "id": "godavari-central-basin",
+      "name": "Godavari Riverbank Lowland Reference",
+      "coordinates": [
+        [17.24, 81.62],
+        [17.16, 81.70],
+        [17.07, 81.75],
+        [17.00, 81.82],
+        [16.94, 81.85],
+        [16.86, 81.90],
+        [16.74, 81.94],
+        [16.70, 81.70],
+        [16.82, 81.68],
+        [16.92, 81.72],
+        [17.01, 81.71],
+        [17.12, 81.64],
+        [17.20, 81.58]
+      ]
+    },
+    {
+      "id": "kadiam-anaparthi-drainage",
+      "name": "Kadiam-Anaparthi Canal Corridor",
+      "coordinates": [
+        [16.95, 81.80],
+        [16.97, 81.96],
+        [16.94, 82.06],
+        [16.88, 82.02],
+        [16.89, 81.86],
+        [16.91, 81.80]
+      ]
+    }
+  ],
+  "waterPolygons": [
+    {
+      "id": "godavari-mainstem",
+      "name": "Godavari River",
+      "type": "river",
+      "coordinates": [
+        [17.30, 81.61],
+        [17.24, 81.65],
+        [17.17, 81.70],
+        [17.11, 81.73],
+        [17.05, 81.76],
+        [17.01, 81.775],
+        [16.97, 81.775],
+        [16.938, 81.778],
+        [16.92, 81.774],
+        [16.92, 81.748],
+        [16.95, 81.745],
+        [16.995, 81.742],
+        [17.04, 81.732],
+        [17.10, 81.698],
+        [17.16, 81.662],
+        [17.23, 81.615],
+        [17.30, 81.582]
+      ]
+    },
+    {
+      "id": "gautami-godavari",
+      "name": "Gautami Godavari",
+      "type": "distributary",
+      "coordinates": [
+        [16.935, 81.778],
+        [16.89, 81.81],
+        [16.83, 81.855],
+        [16.77, 81.905],
+        [16.70, 81.955],
+        [16.70, 81.922],
+        [16.76, 81.878],
+        [16.82, 81.83],
+        [16.88, 81.788],
+        [16.925, 81.76]
+      ]
+    },
+    {
+      "id": "vasishta-godavari",
+      "name": "Vasishta Godavari",
+      "type": "distributary",
+      "coordinates": [
+        [16.932, 81.758],
+        [16.87, 81.748],
+        [16.81, 81.745],
+        [16.75, 81.748],
+        [16.70, 81.758],
+        [16.70, 81.732],
+        [16.75, 81.724],
+        [16.81, 81.722],
+        [16.87, 81.726],
+        [16.925, 81.742]
+      ]
+    }
+  ],
+  "canals": [
+    {
+      "id": "eastern-delta-canal",
+      "name": "Eastern Delta Main Canal",
+      "coordinates": [
+        [16.938, 81.78],
+        [16.924, 81.82],
+        [16.935, 81.88],
+        [16.942, 81.946],
+        [16.955, 82.055]
+      ]
+    },
+    {
+      "id": "western-delta-canal",
+      "name": "Western Delta Canal",
+      "coordinates": [
+        [16.936, 81.748],
+        [16.912, 81.705],
+        [16.902, 81.672],
+        [16.855, 81.645]
+      ]
+    }
+  ],
+  "roads": [
+    {
+      "id": "nh-16",
+      "name": "NH-16",
+      "tier": "national",
+      "coordinates": [
+        [16.975, 81.58],
+        [16.995, 81.655],
+        [17.018, 81.725],
+        [17.032, 81.762],
+        [17.042, 81.812],
+        [17.079, 81.903],
+        [17.115, 82.01],
+        [17.145, 82.11]
+      ]
+    },
+    {
+      "id": "nh-216a",
+      "name": "NH-216A",
+      "tier": "national",
+      "coordinates": [
+        [17.012, 81.728],
+        [17.002, 81.762],
+        [17.001, 81.804],
+        [16.941, 81.779],
+        [16.915, 81.825],
+        [16.865, 81.868],
+        [16.79, 81.91]
+      ]
+    },
+    {
+      "id": "rjy-korukonda-gokavaram",
+      "name": "Korukonda Rd",
+      "tier": "state",
+      "coordinates": [
+        [17.001, 81.804],
+        [17.045, 81.816],
+        [17.115, 81.825],
+        [17.172, 81.831],
+        [17.260, 81.848]
+      ]
+    },
+    {
+      "id": "kadiam-anaparthi-biccavolu",
+      "name": "Anaparthi Rd",
+      "tier": "state",
+      "coordinates": [
+        [16.915, 81.825],
+        [16.928, 81.885],
+        [16.936, 81.946],
+        [16.960, 82.055]
+      ]
+    },
+    {
+      "id": "rajanagaram-rangampeta",
+      "name": "Rangampeta Rd",
+      "tier": "state",
+      "coordinates": [
+        [17.079, 81.903],
+        [17.064, 82.025],
+        [16.960, 82.055]
+      ]
+    },
+    {
+      "id": "kovvur-nidadavole-peravali",
+      "name": "Nidadavole-Peravali Rd",
+      "tier": "state",
+      "coordinates": [
+        [17.011, 81.728],
+        [16.96, 81.698],
+        [16.904, 81.672],
+        [16.825, 81.705],
+        [16.752, 81.737]
+      ]
+    },
+    {
+      "id": "kovvur-tallapudi-seethanagaram",
+      "name": "Riverbank North Rd",
+      "tier": "local",
+      "coordinates": [
+        [17.011, 81.728],
+        [16.979, 81.659],
+        [17.055, 81.655],
+        [17.117, 81.652],
+        [17.149, 81.716],
+        [17.172, 81.831]
+      ]
+    },
+    {
+      "id": "kotipalli-ferry-road",
+      "name": "Kotipalli Ferry Rd",
+      "tier": "local",
+      "coordinates": [
+        [17.0005, 81.804],
+        [16.9685, 81.7691],
+        [16.9408, 81.7785]
+      ]
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "dowleswaram-barrage",
+      "name": "Dowleswaram Barrage",
+      "kind": "barrage",
+      "lat": 16.9355,
+      "lng": 81.766
+    },
+    {
+      "id": "godavari-bridge",
+      "name": "Road-cum-Rail Bridge",
+      "kind": "bridge",
+      "lat": 17.0025,
+      "lng": 81.759
+    },
+    {
+      "id": "fourth-bridge",
+      "name": "NH-16 Godavari Bridge",
+      "kind": "bridge",
+      "lat": 17.0315,
+      "lng": 81.751
+    }
+  ],
+  "localities": [
+    { "name": "Rajahmundry Urban", "shortName": "Rajahmundry", "lat": 17.0005, "lng": 81.804, "tier": "primary" },
+    { "name": "Rajahmundry Rural", "shortName": "RJY Rural", "lat": 17.0321, "lng": 81.8125, "tier": "town" },
+    { "name": "Dowleswaram", "shortName": "Dowleswaram", "lat": 16.9408, "lng": 81.7785, "tier": "primary" },
+    { "name": "Kovvur", "shortName": "Kovvur", "lat": 17.0112, "lng": 81.7276, "tier": "primary" },
+    { "name": "Kadiam", "shortName": "Kadiam", "lat": 16.9154, "lng": 81.8251, "tier": "town" },
+    { "name": "Korukonda", "shortName": "Korukonda", "lat": 17.1724, "lng": 81.8305, "tier": "town" },
+    { "name": "Anaparthi", "shortName": "Anaparthi", "lat": 16.9355, "lng": 81.9462, "tier": "town" },
+    { "name": "Rajanagaram", "shortName": "Rajanagaram", "lat": 17.0793, "lng": 81.9032, "tier": "town" },
+    { "name": "Gokavaram", "shortName": "Gokavaram", "lat": 17.2602, "lng": 81.8481, "tier": "village" },
+    { "name": "Tallapudi", "shortName": "Tallapudi", "lat": 17.1169, "lng": 81.6524, "tier": "village" },
+    { "name": "Peravali", "shortName": "Peravali", "lat": 16.7524, "lng": 81.7372, "tier": "town" },
+    { "name": "Nidadavole", "shortName": "Nidadavole", "lat": 16.9041, "lng": 81.6716, "tier": "town" },
+    { "name": "Chagallu", "shortName": "Chagallu", "lat": 16.9794, "lng": 81.6589, "tier": "village" },
+    { "name": "Biccavolu", "shortName": "Biccavolu", "lat": 16.9598, "lng": 82.0548, "tier": "village" },
+    { "name": "Rangampeta", "shortName": "Rangampeta", "lat": 17.0641, "lng": 82.0252, "tier": "village" },
+    { "name": "Seethanagaram", "shortName": "Seethanagaram", "lat": 17.1489, "lng": 81.7164, "tier": "village" },
+    { "name": "Kotipalli Ferry Road", "shortName": "Kotipalli Ferry", "lat": 16.9685, "lng": 81.7691, "tier": "village" }
+  ]
+}
