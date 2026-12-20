@@ -1,0 +1,460 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", "Noto Sans Devanagari", "Noto Sans Telugu", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Public Sans", "Noto Sans Devanagari", "Noto Sans Telugu", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-navy-950: #071930;
+  --color-navy-900: #0B2545;
+  --color-navy-800: #13315C;
+  --color-navy-700: #1D4273;
+  --color-teal-700: #0E857D;
+  --color-teal-600: #13A89E;
+  --color-teal-50: #ECFAF8;
+  --color-emergency-700: #C06310;
+  --color-emergency-600: #D97316;
+  --color-emergency-500: #F28C28;
+  --color-emergency-50: #FEF5EC;
+  --color-surface-canvas: #F4F6F8;
+  --color-surface-card: #FFFFFF;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: #0B2545;
+    background-color: #F4F6F8;
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  /* Language-specific script typography and comfortable line heights */
+  html[lang="hi"] {
+    font-family: "Noto Sans Devanagari", "Public Sans", ui-sans-serif, system-ui, sans-serif;
+    line-height: 1.65;
+  }
+
+  html[lang="hi"] h1,
+  html[lang="hi"] h2,
+  html[lang="hi"] h3,
+  html[lang="hi"] h4 {
+    font-family: "Noto Sans Devanagari", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    line-height: 1.4;
+  }
+
+  html[lang="te"] {
+    font-family: "Noto Sans Telugu", "Public Sans", ui-sans-serif, system-ui, sans-serif;
+    line-height: 1.68;
+  }
+
+  html[lang="te"] h1,
+  html[lang="te"] h2,
+  html[lang="te"] h3,
+  html[lang="te"] h4 {
+    font-family: "Noto Sans Telugu", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    line-height: 1.45;
+  }
+
+  body {
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2.5px solid #13A89E;
+    outline-offset: 2px;
+  }
+
+  /* High-contrast focus ring when focused inside dark navy surfaces */
+  .bg-\[\#0B2545\] :focus-visible {
+    outline-color: #F28C28;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html:not([data-motion="on"]) {
+      scroll-behavior: auto;
+    }
+    html:not([data-motion="on"]) .fc-ambient-anim,
+    html:not([data-motion="on"]) .fc-scene-wave-slow,
+    html:not([data-motion="on"]) .fc-scene-wave-mid,
+    html:not([data-motion="on"]) .fc-scene-wave-fast,
+    html:not([data-motion="on"]) .fc-scene-radar-sweep,
+    html:not([data-motion="on"]) .fc-scene-ping-dot,
+    html:not([data-motion="on"]) .fc-scene-ping-dot-delayed,
+    html:not([data-motion="on"]) .fc-scene-ring-a,
+    html:not([data-motion="on"]) .fc-scene-ring-b,
+    html:not([data-motion="on"]) .fc-scene-breathe,
+    html:not([data-motion="on"]) .fc-scene-breathe-delayed,
+    html:not([data-motion="on"]) .fc-scene-float-a,
+    html:not([data-motion="on"]) .fc-scene-float-b,
+    html:not([data-motion="on"]) .fc-skeleton-shimmer {
+      animation: none !important;
+    }
+  }
+
+  /* Smooth focus ring transition */
+  a, button, input, select, textarea {
+    transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+    transition-duration: 160ms;
+    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Accessible skip-to-main-content link */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0.75rem;
+  z-index: 60;
+  border-radius: 0.375rem;
+  background-color: #0B2545;
+  color: #FFFFFF;
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(11, 37, 69, 0.25);
+}
+
+.skip-link:focus {
+  left: 0.75rem;
+}
+
+/* Pause switch for ambient PageScene layers (tab hidden or motion off) */
+.fc-anim-paused,
+.fc-anim-paused * {
+  animation-play-state: paused !important;
+}
+
+/* Shared micro-interactions */
+.fc-card-lift {
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1), border-color 200ms ease;
+}
+.fc-card-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px -10px rgba(11, 37, 69, 0.22);
+}
+
+.fc-btn-press:active {
+  transform: scale(0.97);
+}
+
+/* Shimmer skeleton loader */
+@keyframes fc-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+.fc-skeleton-shimmer {
+  background: linear-gradient(90deg, #E2E8F0 25%, #F1F5F9 50%, #E2E8F0 75%);
+  background-size: 200% 100%;
+  animation: fc-shimmer 1.4s ease-in-out infinite;
+}
+
+/* PageScene: Water waves */
+@keyframes fc-wave-drift {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.fc-scene-wave-slow { animation: fc-wave-drift 22s linear infinite; will-change: transform; }
+.fc-scene-wave-mid  { animation: fc-wave-drift 15s linear infinite reverse; will-change: transform; }
+.fc-scene-wave-fast { animation: fc-wave-drift 11s linear infinite; will-change: transform; }
+
+/* PageScene: Radar sweep & ping dots */
+@keyframes fc-radar-rotate {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+@keyframes fc-ping-soft {
+  0%, 100% { transform: scale(1); opacity: 0.55; }
+  50% { transform: scale(1.9); opacity: 0.12; }
+}
+.fc-scene-radar-sweep { animation: fc-radar-rotate 9s linear infinite; will-change: transform; }
+.fc-scene-ping-dot { animation: fc-ping-soft 2.6s ease-in-out infinite; will-change: transform, opacity; }
+.fc-scene-ping-dot-delayed { animation: fc-ping-soft 3.1s ease-in-out 1.1s infinite; will-change: transform, opacity; }
+
+/* PageScene: Signal rings & waveform */
+@keyframes fc-ring-expand {
+  0% { transform: scale(0.75); opacity: 0.55; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+@keyframes fc-signal-pulse {
+  0%, 100% { opacity: 0.55; transform: translateX(0); }
+  50% { opacity: 1; transform: translateX(-8px); }
+}
+.fc-scene-ring-a { animation: fc-ring-expand 3.6s ease-out infinite; will-change: transform, opacity; }
+.fc-scene-ring-b { animation: fc-ring-expand 3.6s ease-out 1.6s infinite; will-change: transform, opacity; }
+.fc-scene-signal-line { animation: fc-signal-pulse 4.5s ease-in-out infinite; }
+
+/* PageScene: Shelter / Teal pulse */
+@keyframes fc-breathe {
+  0%, 100% { transform: scale(0.94); opacity: 0.55; }
+  50% { transform: scale(1.08); opacity: 0.9; }
+}
+.fc-scene-breathe { animation: fc-breathe 6.5s ease-in-out infinite; will-change: transform, opacity; }
+.fc-scene-breathe-delayed { animation: fc-breathe 7.8s ease-in-out 2s infinite; will-change: transform, opacity; }
+
+/* PageScene: Analytics ambient bars */
+@keyframes fc-bar-breathe {
+  0%, 100% { transform: scaleY(0.72); }
+  50% { transform: scaleY(1); }
+}
+.fc-scene-bar-1 { animation: fc-bar-breathe 4.2s ease-in-out infinite; }
+.fc-scene-bar-2 { animation: fc-bar-breathe 3.6s ease-in-out 0.6s infinite; }
+.fc-scene-bar-3 { animation: fc-bar-breathe 4.8s ease-in-out 1.1s infinite; }
+.fc-scene-bar-4 { animation: fc-bar-breathe 3.9s ease-in-out 0.3s infinite; }
+
+/* PageScene: Calm floating washes */
+@keyframes fc-float-a {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(22px, 14px) scale(1.06); }
+}
+@keyframes fc-float-b {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-20px, -16px) scale(1.05); }
+}
+.fc-scene-float-a { animation: fc-float-a 12s ease-in-out infinite; will-change: transform; }
+.fc-scene-float-b { animation: fc-float-b 14s ease-in-out infinite; will-change: transform; }
+
+/* Report form wave-fill shimmer crest */
+@keyframes fc-wave-crest {
+  0%, 100% { opacity: 0.35; transform: translateX(0); }
+  50% { opacity: 0.85; transform: translateX(-2px); }
+}
+.fc-wave-fill-crest { animation: fc-wave-crest 1.2s ease-in-out infinite; }
+
+/* SOS single restrained red accent pulse */
+@keyframes fc-sos-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.65; }
+  50% { transform: scale(1.22); opacity: 0; }
+}
+.fc-sos-ring { animation: fc-sos-pulse 1.9s ease-out infinite; will-change: transform, opacity; }
+
+/* Brief 160ms cross-fade when switching language (English / Hindi / Telugu) */
+@keyframes fc-lang-crossfade {
+  0% {
+    opacity: 0.65;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.fc-lang-fade {
+  animation: fc-lang-crossfade 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Subtle drop-in for Google Maps DOM markers (never touches map tiles) */
+@keyframes fc-marker-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.fc-marker-drop {
+  animation: fc-marker-drop 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ============================================================================
+ * Event-Site Bold Bordered Card System & Offset Shadows
+ * ============================================================================ */
+.fc-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #0E857D;
+}
+
+.fc-brutal-card {
+  border: 2px solid #0B2545;
+  box-shadow: 4px 4px 0 0 #13A89E;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms ease;
+}
+.fc-brutal-card:hover {
+  transform: translate(-3px, -3px);
+  border-color: #13A89E;
+  box-shadow: 7px 7px 0 0 #0B2545;
+}
+.fc-brutal-card:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 0 #0B2545;
+}
+
+.fc-brutal-card-navy {
+  border: 2px solid #0B2545;
+  box-shadow: 4px 4px 0 0 #0B2545;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms ease;
+}
+.fc-brutal-card-navy:hover {
+  transform: translate(-3px, -3px);
+  border-color: #13A89E;
+  box-shadow: 7px 7px 0 0 #13A89E;
+}
+.fc-brutal-card-navy:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 0 #0B2545;
+}
+
+.fc-brutal-card-amber {
+  border: 2px solid #0B2545;
+  box-shadow: 4px 4px 0 0 #F28C28;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms ease;
+}
+.fc-brutal-card-amber:hover {
+  transform: translate(-3px, -3px);
+  border-color: #D97706;
+  box-shadow: 7px 7px 0 0 #D97706;
+}
+.fc-brutal-card-amber:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 0 #D97706;
+}
+
+.fc-brutal-card-red {
+  border: 2px solid #0B2545;
+  box-shadow: 4px 4px 0 0 #DC2626;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms ease;
+}
+.fc-brutal-card-red:hover {
+  transform: translate(-3px, -3px);
+  border-color: #DC2626;
+  box-shadow: 7px 7px 0 0 #DC2626;
+}
+.fc-brutal-card-red:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 0 #DC2626;
+}
+
+/* Calm static bordered card for Rescue & SOS screens (no hover lift) */
+.fc-brutal-card-static {
+  border: 2px solid #0B2545;
+  box-shadow: 4px 4px 0 0 #0B2545;
+}
+.fc-brutal-card-static-red {
+  border: 2px solid #0B2545;
+  box-shadow: 4px 4px 0 0 #DC2626;
+}
+
+/* Horizontal Alert Ticker */
+@keyframes fc-ticker-scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.fc-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: fc-ticker-scroll 34s linear infinite;
+  will-change: transform;
+}
+.fc-ticker-wrap:hover .fc-ticker-track,
+.fc-ticker-wrap:focus-within .fc-ticker-track {
+  animation-play-state: paused;
+}
+
+/* Opposite-direction Partner Marquee */
+@keyframes fc-marquee-left {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+@keyframes fc-marquee-right {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0); }
+}
+.fc-marquee-left {
+  display: flex;
+  width: max-content;
+  animation: fc-marquee-left 42s linear infinite;
+  will-change: transform;
+}
+.fc-marquee-right {
+  display: flex;
+  width: max-content;
+  animation: fc-marquee-right 48s linear infinite;
+  will-change: transform;
+}
+.fc-marquee-wrap:hover .fc-marquee-left,
+.fc-marquee-wrap:hover .fc-marquee-right,
+.fc-marquee-wrap:focus-within .fc-marquee-left,
+.fc-marquee-wrap:focus-within .fc-marquee-right {
+  animation-play-state: paused;
+}
+
+/* Dark CTA top water-line drift */
+@keyframes fc-waterline-drift {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.fc-waterline-drift {
+  animation: fc-waterline-drift 18s linear infinite;
+  will-change: transform;
+}
+
+/* Strict Motion Off override (in-app toggle) */
+html[data-motion="off"] .fc-ticker-track,
+html[data-motion="off"] .fc-marquee-left,
+html[data-motion="off"] .fc-marquee-right,
+html[data-motion="off"] .fc-waterline-drift,
+html[data-motion="off"] .fc-scene-wave-slow,
+html[data-motion="off"] .fc-scene-wave-mid,
+html[data-motion="off"] .fc-scene-wave-fast,
+html[data-motion="off"] .fc-scene-radar-sweep,
+html[data-motion="off"] .fc-scene-ping-dot,
+html[data-motion="off"] .fc-scene-ping-dot-delayed,
+html[data-motion="off"] .fc-scene-ring-a,
+html[data-motion="off"] .fc-scene-ring-b,
+html[data-motion="off"] .fc-scene-breathe,
+html[data-motion="off"] .fc-scene-breathe-delayed,
+html[data-motion="off"] .fc-scene-float-a,
+html[data-motion="off"] .fc-scene-float-b,
+html[data-motion="off"] .fc-sos-ring,
+html[data-motion="off"] .fc-skeleton-shimmer,
+html[data-motion="off"] .fc-wave-fill-crest {
+  animation: none !important;
+}
+html[data-motion="off"] .fc-brutal-card:hover,
+html[data-motion="off"] .fc-brutal-card-navy:hover,
+html[data-motion="off"] .fc-brutal-card-amber:hover,
+html[data-motion="off"] .fc-brutal-card-red:hover,
+html[data-motion="off"] .fc-card-lift:hover {
+  transform: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="on"]) .fc-ticker-track,
+  html:not([data-motion="on"]) .fc-marquee-left,
+  html:not([data-motion="on"]) .fc-marquee-right,
+  html:not([data-motion="on"]) .fc-waterline-drift {
+    animation: none !important;
+  }
+}
