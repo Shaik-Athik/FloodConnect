@@ -1,83 +1,250 @@
 # FloodConnect
-Offline-first, multilingual (English, Hindi, Telugu) flood reporting and emergency coordination platform for East Godavari, Andhra Pradesh. Connects citizens, volunteers, rescue teams and district administrators.
-# FloodConnect
 
-**Flood monitoring, community reporting and emergency response coordination for East Godavari district, Andhra Pradesh, India.**
+**Integrated Flood Monitoring, Community Reporting & Emergency Response Coordination Platform**  
+*Initial focus: East Godavari District, Andhra Pradesh, India (Rajahmundry, Dowleswaram, Kadiam, Korukonda, Kovvur, Anaparthi, Nidadavole).*
 
-Floods are not only a rainfall problem. They are also an information problem. People in affected areas struggle to find shelters, safe routes and rescue help, and responders have no single place to see who needs help and coordinate. Existing warning systems send alerts but do not connect communities with rescue teams, volunteers and district authorities.
+---
 
-FloodConnect closes that gap with one platform that works even when the internet does not.
+## Core Principles & Governance
 
-## What it does
+1. **Human-in-the-Loop Verification**: AI suggestions never verify an incident, auto-merge duplicates, or authorize rescue dispatches. Every record is clearly labeled with one of four origin badges:
+   - `Citizen-submitted`
+   - `Admin-verified`
+   - `Official / Government`
+   - `AI-suggested`
+2. **No Fabricated Official Data**: FloodConnect never invents rainfall totals, river water levels, or government flood warnings. Unless an authorized Admin manually publishes an official bulletin (with agency source and publication timestamp), the UI explicitly displays: *"Live official data is currently unavailable."*
+3. **Point Reports, Not Flood Boundaries**: Unverified citizen reports are never displayed as confirmed flood zones. Public maps display **Admin-verified** point markers and open relief shelters only; authenticated citizens also see their own pending reports.
+4. **Citizen Privacy & RBAC**: Public views never expose phone numbers, medical needs, or exact emergency-request coordinates. Role-Based Access Control (`citizen`, `volunteer`, `rescue_team`, `admin`) is enforced both in React (`<ProtectedRoute>`) and PostgreSQL Row Level Security (`supabase/schema.sql`).
+5. **Transparent Demo Mode**: When `VITE_DEMO_MODE=true` (or when Supabase credentials are absent), FloodConnect runs on a simulated East Godavari dataset stored in `localStorage` and displays a visible **`SIMULATED DEMO DATA`** badge on every screen.
 
-- **Citizens** report flood incidents, request emergency rescue, track the status of their requests, and find nearby relief shelters and official helplines (112, 108, 101, 1077).
-- **Volunteers** register, get admin approval, receive field tasks and update shelter status.
-- **Rescue teams** see assigned rescues with protected contact details and coordinates, and update progress (En Route, On Site, Resolved).
-- **District administrators** verify incidents, dispatch rescue teams, approve volunteers, publish alerts, manage shelters, and review analytics and an audit history.
+---
 
-### Key features
+## Tech Stack
 
-- **Role-based access.** Citizen, Volunteer, Rescue Team and Admin dashboards, enforced by Supabase Row Level Security. Admin and Rescue Team roles can never be self-selected.
-- **Offline-first PWA.** Reports submitted without internet are saved on the device (IndexedDB) and sent automatically when the connection returns. The app never claims an offline report was sent.
-- **Interactive maps.** Google Maps online, plus a self-hosted offline vector map of East Godavari that takes over when offline.
-- **3D flood basin view** of the Godavari basin with an adjustable river stage.
-- **Gemini AI assistant** (server-side only) that categorizes reports, suggests priority, finds possible duplicates, translates, and summarizes areas for admins. AI output is always labelled `ai_suggested`. It never verifies incidents, dispatches teams or invents river and weather readings.
-- **Multilingual.** English, Hindi and Telugu.
-- **Source labels on every record.** `citizen_submitted`, `admin_verified`, `official_government`, `ai_suggested`.
-- **Historical records.** Past flood events, river gauge readings and rainfall from official sources (CWC, APSAC/NRSC, IMD), each stored with its source. These are historical, not live data.
-- **Animated interface** that respects reduced-motion settings and has a Motion On/Off toggle.
+- **Frontend**: React 19, Vite, Tailwind CSS v4, React Router v7, Lucide React
+- **Maps**: Leaflet + React Leaflet + OpenStreetMap tiles (with proper attribution)
+- **Analytics**: Recharts (computed strictly from stored records)
+- **Backend-as-a-Service**: Supabase (Auth, PostgreSQL + RLS, Storage, Realtime) via `@supabase/supabase-js`
+- **AI Assistance**: `@google/genai` (`gemini-4-hydrogen`) routed exclusively through `src/services/aiService.js` with deterministic rule-based fallback (`"AI unavailable, using basic rules"`)
 
-## Data and honesty notes
+---
 
-- Records marked `SIMULATED DEMO DATA` or `is_demo = true` are for demonstration only and do not represent a real emergency.
-- The app does not show fabricated live flood information as official data. When no live official feed is connected, it says so.
-- Map markers represent individual reports, not official flood boundaries.
-- AI guidance is advisory and never replaces the District Control Room.
+## Local Installation & Commands
 
-## Tech stack
+### Prerequisites
+- Node.js **18+** (20 LTS recommended)
+- npm **9+**
 
-React, TypeScript, Vite, Tailwind CSS, Motion (Framer Motion), Leaflet and Google Maps, Three.js, Recharts, i18next, Node/Express server, Supabase (PostgreSQL, Auth, RLS), Google Gemini API, Workbox service worker.
+### 1. Install Dependencies
+```bash
+npm install
+```
 
-## Getting started
+### 2. Configure Environment Variables
+Copy `.env.example` to `.env.local` and adjust values:
+```bash
+cp .env.example .env.local
+```
 
-1. Install dependencies: `npm install`
-2. Copy `.env.example` to `.env` and fill in the values (see below).
-3. Run the database script `supabase/schema.sql` in the Supabase SQL Editor.
-4. Start the app: `npm run dev`
+Key variables (see [`.env.example`](./.env.example)):
+| Variable | Required? | Purpose |
+| --- | --- | --- |
+| `VITE_DEMO_MODE` | Yes (`true` or `false`) | Switches between simulated Demo Mode and real Supabase mode |
+| `VITE_SUPABASE_URL` | Real mode only | Supabase project URL |
+| `VITE_SUPABASE_ANON_KEY` | Real mode only | Supabase public `anon` key (**never** `service_role`) |
+| `VITE_GEMINI_API_KEY` | Optional | Enables Gemini AI features via `src/services/aiService.js` (falls back to basic rules if omitted) |
+| `VITE_AI_BACKEND_URL` | Optional (Future) | Points `aiService.js` to the future Python FastAPI proxy on Render |
 
-### Environment variables
+### 3. Run Development Server
+```bash
+npm run dev
+```
+The app runs at `http://localhost:3000`.
 
-| Name | Purpose |
-|---|---|
-| `VITE_SUPABASE_URL` | Supabase project URL |
-| `VITE_SUPABASE_ANON_KEY` | Supabase public (publishable) key |
-| `GEMINI_API_KEY` | Gemini key, read by the server only |
-| `VITE_DEMO_MODE` | `true` runs on local simulated data without Supabase |
+### 4. Type-Check & Production Build
+```bash
+npm run lint
+npm run build
+npm run preview
+```
 
-Never commit real keys. Never use a Supabase `service_role` key in the app.
+---
 
-### Creating the first admin
+## Switching Between Demo Mode and Real Supabase Mode
 
-Sign up in the app, then run in the Supabase SQL Editor (replace the email):
+FloodConnect routes all data operations through a single abstraction layer (`src/services/dataService.js`) with two interchangeable implementations:
+- `src/services/demoDataLayer.js` — simulated East Godavari dataset persisted in browser `localStorage`
+- `src/services/supabaseDataLayer.js` — live Supabase PostgreSQL, Auth, Storage, and Realtime
 
-    update public.profiles set role = 'admin' where lower(email) = 'you@example.com';
+| Mode | `.env.local` Setting | Behavior |
+| --- | --- | --- |
+| **Simulated Demo Mode** | `VITE_DEMO_MODE="true"` | Works immediately with zero external accounts. Shows quick-fill Demo accounts (Citizen, Volunteer, Rescue Team, District Admin) and `SIMULATED DEMO DATA` badges. |
+| **Real Supabase Mode** | `VITE_DEMO_MODE="false"` + `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY` | Uses real Supabase Auth, RLS-protected PostgreSQL tables, Storage bucket uploads, and Realtime notifications. If Supabase variables are missing, the app displays a transparent configuration banner naming the missing variables and falls back safely. |
 
-## Test accounts
+---
 
-[Add jury test accounts here, with strong passwords created only for judging.]
+## Supabase Setup Steps (Real Mode)
 
-## Project status
+Full SQL details are also documented in [`supabase/README_SETUP.md`](./supabase/README_SETUP.md).
 
-[Fill in honestly, for example: the complete report-to-resolution flow works; Live Voice is experimental; official live river data is not connected; shelters and teams are demonstration records until official data is loaded.]
+1. **Create a Supabase Project** at [supabase.com](https://supabase.com).
+2. **Run the Database Schema**:
+   - Open **SQL Editor** in your Supabase Dashboard.
+   - Paste and execute the entire contents of [`supabase/schema.sql`](./supabase/schema.sql).
+   - This creates all tables (`profiles`, `incidents`, `incident_verification_history`, `emergency_requests`, `rescue_teams`, `rescue_assignments`, `rescue_status_history`, `volunteers`, `volunteer_tasks`, `alerts`, `shelters`, `notifications`, `official_information`, `contact_inquiries`), triggers, RLS policies, and the `incident-photos` Storage bucket policies.
+3. **Verify Storage Bucket**:
+   - Under **Storage**, verify the `incident-photos` bucket exists (or create it as a public-read bucket with authenticated upload policies, 5 MB file size limit, and allowed MIME types `image/jpeg`, `image/png`, `image/webp`).
+4. **Enable Realtime**:
+   - Ensure `notifications` is enabled in **Database → Replication → supabase_realtime** (included at the bottom of `supabase/schema.sql`).
+5. **Configure Auth URLs**:
+   - In **Authentication → URL Configuration**, set **Site URL** to your local or Vercel URL and add `/reset-password` to **Redirect URLs**.
+6. **Promote Your First District Admin**:
+   - Self-registration only allows `citizen` or `volunteer` (pending approval).
+   - Register your admin account via `/register`, then run once in the Supabase SQL Editor:
+     ```sql
+     update public.profiles
+     set role = 'admin', updated_at = now()
+     where email = 'your-admin@example.com';
+     ```
+   - From that point forward, promote Rescue Team leads and Admins directly inside **Admin Dashboard → Users & Roles**.
+7. **Update `.env.local`**:
+   - Set `VITE_DEMO_MODE="false"`, `VITE_SUPABASE_URL`, and `VITE_SUPABASE_ANON_KEY`, then restart `npm run dev`.
 
-## Data sources
+---
 
-Central Water Commission (Godavari flood bulletins), APSAC / NRSC (flood inundation layers), India Meteorological Department (rainfall statistics).
+## Vercel Deployment Steps
 
-## Team
+FloodConnect is a Vite React SPA ready for zero-config deployment on **Vercel** (an SPA rewrite configuration is included in [`vercel.json`](./vercel.json)).
 
-##Beyond Barriers
-Shaik Athik
-S V V S D P Mahalakshmi Sujatha
-Ananthapalli Tejaswi
-Shaik Abdul Rajak
+1. **Push Repository** to GitHub, GitLab, or Bitbucket.
+2. **Import Project in Vercel**:
+   - Open [vercel.com/new](https://vercel.com/new) and import your FloodConnect repository.
+   - Framework Preset: **Vite**
+   - Build Command: `npm run build`
+   - Output Directory: `dist`
+3. **Add Environment Variables** in **Project Settings → Environment Variables**:
+   - `VITE_DEMO_MODE`: `"false"` (for production Supabase) or `"true"` (for public demo deployment)
+   - `VITE_SUPABASE_URL`: Your Supabase project URL
+   - `VITE_SUPABASE_ANON_KEY`: Your Supabase `anon` key (**never** `service_role`)
+   - `VITE_AI_BACKEND_URL`: Your Render FastAPI URL once deployed *(recommended for production instead of exposing `VITE_GEMINI_API_KEY` in the browser)*
+   - *(Optional for demo-only)* `VITE_GEMINI_API_KEY`: Only if testing direct browser AI before deploying the FastAPI proxy
+4. **Configure Supabase Auth Redirects**:
+   - Add your deployed Vercel URL (e.g., `https://floodconnect.vercel.app` and `https://floodconnect.vercel.app/reset-password`) to Supabase **Authentication → URL Configuration**.
+5. **Deploy & Verify**:
+   - Click **Deploy**. Confirm direct navigation to deep routes (such as `/map`, `/official-info`, `/login`) resolves cleanly via `vercel.json`.
+
+---
+
+## Security & Hardening Summary (Stage 6)
+
+- **Input Sanitization & Validation** (`src/utils/validation.js` & `src/services/dataService.js`): Strips HTML/script payloads and unsafe control characters while preserving English and Telugu Unicode text; enforces coordinate bounds, phone validation, household count invariants, and future-date checks.
+- **Strict Image Upload Checks** (`src/components/common/PhotoUploadField.jsx`): Enforces JPEG/PNG/WebP allowlist, file extension match, **5 MB** limit, and **binary magic-byte signature verification** (`FF D8 FF`, `89 50 4E 47`, `RIFF....WEBP`) so renamed non-image files are rejected.
+- **Error Boundaries** (`src/components/common/ErrorBoundary.jsx`): Wraps root routing, layout views, and Leaflet maps; always keeps India emergency helplines (`112`, `108`, `101`, `1077`) visible during recovery.
+- **Submission Rate-Limit / Cooldown** (`src/utils/rateLimiter.js`, `src/hooks/useSubmissionCooldown.js`): Persistent `localStorage` cooldown & burst guard on public coordination inquiries (60s cooldown / 3 per 15m), flood incident reports (45s cooldown / 5 per 10m), and emergency requests (30s cooldown / 3 per 10m with direct 112/108/101 guidance).
+- **Accessibility & Mobile Responsiveness**: Skip-to-main-content links, high-contrast `:focus-visible` keyboard outlines, Escape-key dismissal on drawers & modals, ARIA landmarks/labels/live regions, WCAG AA badge contrast, touch-friendly tap targets, and horizontal-overflow protection.
+
+---
+
+## Manual End-to-End Testing Checklist
+
+Run through this checklist in **Demo Mode** (using the built-in role quick-switchers on `/login`) and again in **Real Supabase Mode** before production launch:
+
+### Part A: Full End-to-End Emergency Lifecycle
+- [ ] **1. Citizen Reports Flood Incident**
+  - Sign in as **Citizen** → go to **Report Incident** (`/dashboard/citizen/report`).
+  - Enter headline & East Godavari description → click **AI Suggest Category & Urgency** → verify `AI-suggested` badge, **`Human review required: Yes`**, and `"AI unavailable, using basic rules"` notice if `VITE_GEMINI_API_KEY` is unset.
+  - Test validation: try submitting empty fields, try uploading a non-image or >5 MB file (must reject with clear error).
+  - Capture GPS or click on the Leaflet picker map, upload a valid JPEG/PNG/WebP photo (<5 MB), and submit.
+  - Confirm unique `INC-YYYYMMDD-XXXX` ID, status **`Pending Verification`**, and submission cooldown timer activates.
+  - Confirm report appears in **My Reports** and as a dashed pending pin on the Citizen Map—and is **NOT** visible on the logged-out Public Map (`/map`).
+- [ ] **2. Admin Verifies Incident & Checks Duplicates**
+  - Sign in as **District Admin** → open **Incidents** (`/dashboard/admin/incidents`).
+  - Click **AI Triage & Duplicates** on the citizen's report → inspect classification, keywords, and duplicate match scores (Haversine distance + time window + category + text similarity); confirm nothing is auto-merged or auto-verified.
+  - Click **Verify**, set Reviewed Priority, add an audit note, and confirm.
+  - Confirm status becomes **`Admin-verified`**, entry appears in **Audit History**, citizen receives a verification notification, and the marker now appears on the Public Map (`/map`).
+- [ ] **3. Citizen Submits Private Emergency Request**
+  - Sign in as **Citizen** → open **Emergency Help** (`/dashboard/citizen/emergency`).
+  - Verify red disclaimer banner (*"Submission does not guarantee immediate rescue"*) and official helplines (`112`, `108`, `101`, `1077`).
+  - Fill household count, children/elderly, medical/accessibility needs, check **People currently trapped**, and click **AI Priority Suggestion** to verify advisory priority preview.
+  - Acknowledge disclaimer and submit → confirm unique `ER-YYYYMMDD-XXXX` ID and 6-step status tracker at **Pending**.
+  - Verify the request is **never** shown on `/map` or any public page.
+- [ ] **4. Admin Reviews & Assigns Rescue Team**
+  - Sign in as **District Admin** → open **Emergencies** (`/dashboard/admin/emergencies`).
+  - Click **AI Priority Suggestion** → inspect risk factors & rationale (`AI-suggested`, `Human review required: Yes`).
+  - Select an available East Godavari Rescue Team, set status to **Assigned**, add a dispatch note, and click **Save Dispatch & Status**.
+  - Confirm citizen receives an assignment notification and `rescue_status_history` logs the transition.
+- [ ] **5. Rescue Team Updates Field Progress**
+  - Sign in as **Rescue Team** → open **Assigned Requests** (`/dashboard/rescue`).
+  - Verify only requests assigned to this team appear, with protected phone, medical info, and exact map coordinates.
+  - Test **Translate to Telugu (తెలుగు)** on the description → verify original text remains visible alongside translation.
+  - Click **Accept & Mark En Route**, add a field progress note, then click **Update: On Site / Rescue In Progress**.
+- [ ] **6. Citizen Notified in Real Time**
+  - Sign in as **Citizen** → open the top-bar **Notification Bell** and `/notifications`.
+  - Confirm notifications exist for incident verification, team assignment, and rescue progress updates; test **Mark Read** and **Mark All Read**.
+- [ ] **7. Rescue Team Marks Resolved (With Confirmation)**
+  - Sign in as **Rescue Team** → click **Mark Resolved** → verify Confirmation Dialog opens (test Escape key & Cancel, then Confirm).
+  - Confirm status transitions to **Resolved**, citizen receives resolution notification, and Admin **Analytics** (`/dashboard/admin/analytics`) updates resolution metrics from real records.
+
+### Part B: Official Info, AI Area Summary, Accessibility & Mobile
+- [ ] **Official Information (`/official-info` & `/dashboard/admin/official-info`)**: Confirm `"Live official data is currently unavailable."` shows for Rainfall/Forecasts/River Levels until an Admin manually publishes an entry with agency source and publication time.
+- [ ] **Admin Area Summary**: On Admin Incidents or Admin Analytics, choose a locality (e.g., *Dowleswaram* and a locality with 0 reports) → click **Generate Area Summary** → confirm only real stored record codes are cited and 0-report areas never invent incidents.
+- [ ] **Keyboard & Accessibility**: Press `Tab` from page load to confirm **Skip to main content** appears, focus outlines are clearly visible on light and dark navy backgrounds, and `Escape` closes mobile menus and dialogs.
+- [ ] **Mobile Responsiveness**: Test at `375px` width (Landing, Public Map, Report Form, Emergency Form, Admin Portal, Rescue Portal) — confirm zero horizontal scrollbars, readable cards, and responsive sidebar/drawer navigation.
+
+---
+
+## Future Backend Architecture (Python FastAPI + Render)
+
+A Python FastAPI backend is intentionally deferred to a future stage. All Gemini API calls are isolated inside `src/services/aiService.js` so switching to a production server-side proxy requires changing **only** `VITE_AI_BACKEND_URL` (or `AI_CONFIG.endpointBaseUrl`).
+
+See the full architecture, endpoint schemas (`/classify`, `/duplicates`, `/priority`, `/translate`, `/summarize-area`), and Render deployment plan in **[`docs/FUTURE_BACKEND.md`](./docs/FUTURE_BACKEND.md)**.
+
+---
+
+## Motion design
+
+FloodConnect includes an expressive, accessible, 60 fps motion layer built solely with **`motion`** (`motion/react`) using compositor-only properties (`transform`, `opacity`). Existing routes, roles, auth flows, offline PWA behavior, Background Sync outbox, Google Maps ToS rules, Gemini endpoints, Responsible AI rules, and the 3D Godavari basin engine are preserved. Emergency helplines (`112`, `108`, `101`, `1077`) remain static plain text.
+
+- **Shared motion config (`src/config/motionConfig.ts`)**: Centralizes durations (`fast: 160ms`, `normal: 200ms`, `page: 250ms`, `medium: 260ms`, `slow: 340ms`, `countUp: 400ms`), easing curves, stagger timings, and spring presets (`snap`, `soft`, `pop`), plus per-user 3-state `localStorage` override helpers (`auto`, `reduce`, `enable`).
+- **Reduced-motion behavior (`src/hooks/useReducedMotion.ts`)**: Motion is clearly visible by default and is **never** disabled for battery saver or low-data mode. Animations are paused only when OS `prefers-reduced-motion: reduce` is active (and not overridden) or when the user enables **Reduce motion** via **Profile settings** or the visible **Motion: On / Off** header toggle. When disabled, a small dismissible banner explains why and offers a one-click **Enable animations** action.
+- **Reusable primitives (`src/components/motion/`)**: `PageScene` (lightweight CSS/SVG ambient backdrops that pause on hidden tabs), `PageShell` (250 ms fade+slide entrance and 60 ms staggered sections), `AuthWaterBackdrop` (wave + rain canvas for `/login`/`/register`), `DraggableChipGroup` (uniform-slot drag-and-snap chips with keyboard/touch support and mobile scroll safety), `HeroCarousel` (auto-rotating 6.5 s themed slides with SVG illustrations, progress bars, swipe/keyboard nav, and bordered primary actions sidebar), `AlertTicker` (real-data scrolling official alerts above the sticky header), `ScrollProgressBar` & `BackToTopButton` (header progress line + floating circular-ring scroll-to-top button), `WorkflowStepCards` (`STEP 01`–`STEP 04` animated workflow cards shared by Landing, Citizen Overview, and `EmergencyStatusTracker`), `PartnerMarquee` (opposite-direction scrolling relief partner rows labeled `"Demonstration data"`), `DarkEmergencyCta` (full-width dark navy CTA with drifting water-line and static helplines), `EventMegaMenu` & `ActiveUnderlineNavLink` (accessible header dropdown menus and sliding underline active indicators), `MotionToggleButton`, `MotionDisabledBanner`, `ScrollReveal`, `AnimatedTabs`, `AnimatedAccordion`, `AnimatedProgressBar`, `CapacityRing`, `WaveStepProgress`, `CountUpNumber`, `SuccessCheck`, `NewIncidentPulse`, and shimmer skeleton loaders (`SkeletonCards`, `SkeletonList`, `SkeletonCharts`).
+- **Bold event-site card styling (`src/index.css`)**: `.fc-brutal-card*` uses 2 px navy (`#0B2545`) borders with hard offset shadows in teal/navy/amber/red, hover lift with teal border shift, and active press collapse. Rescue and SOS screens use `.fc-brutal-card-static*` (same bold borders, **no** hover lift and **no** decorative motion). Mono-font `// ...` eyebrows (`.fc-eyebrow`) are translated in English, Hindi, and Telugu.
+
+### Motion map
+
+| Page / Route | Scene Variant | Specific Animations |
+|---|---|---|
+| **Auth (`/login`, `/register`, `/forgot-password`)** | `AuthWaterBackdrop` (waves + rain) | Layered navy/teal waves & rain (pauses on hidden tab), card fade/rise, sliding tab pill, animated form transitions, static helplines |
+| **Landing (`/`)** | `water` (subtle hero) | `HeroCarousel` (5 slides + actions card), `WorkflowStepCards` (`STEP 01`–`04`), bold bordered snapshot KPIs, `ScrollReveal` (once), `CountUpNumber`, `DarkEmergencyCta`, static helplines |
+| **Public Flood Map (`/map`)** | `radar` | `PageShell` entrance, shimmer `SkeletonCards`, marker drop-in, urgent marker pulse, selected marker ripple, animated layer pill & `InfoWindow` |
+| **Official Info (`/official-info`)** | `signal` | Staggered sliding alert cards, `CountUpNumber` hydro/weather badges, static helplines |
+| **Citizen Overview (`/dashboard/citizen`)** | `water` | `HeroCarousel` (5 slides + actions card), animated Local Alert Activity Gauge (`CapacityRing` + rising bar), draggable Quick Help chips, bold bordered KPIs, `WorkflowStepCards`, `ScrollReveal`, `DarkEmergencyCta` |
+| **Citizen Map (`/dashboard/citizen/map`)** | `radar` | `PageShell` radar backdrop, shimmer `SkeletonCards`, marker drop-in, urgent pulse, selected ripple, fly-to locality jumps |
+| **Report Flood Incident (`/dashboard/citizen/report`)** | `water` | `WaveStepProgress` fill, animated validation notices, pin-drop pop in `LocationPickerMap`, scale-in photo preview, queued-offline confirmation |
+| **Request Emergency Rescue (`/dashboard/citizen/emergency`)** | calm (no decorative motion) | Calm `.fc-brutal-card-static*` borders (no hover lift, no pulsing ring), draggable need chips (+ plain checkbox alternative), `WorkflowStepCards` (calm compact) + 6-step filling tracker, single `SuccessCheck`, static helplines |
+| **My Reports & Requests (`/dashboard/citizen/submissions`)** | `water` (subtle) | `AnimatedTabs`, vertical animated timeline spine, status badge swaps, shimmer bar on `queued_offline` items, `SkeletonList` |
+| **Alerts & Shelters (`/dashboard/citizen/alerts-shelters`)** | `signal` | Bold bordered sections + shelter `.fc-brutal-card` grid, sliding alert banners, `CapacityRing` + `AnimatedProgressBar`, staggered amenity pills, `PartnerMarquee` (`Demonstration data`) |
+| **Volunteer Overview (`/dashboard/volunteer`)** | `teal_pulse` | `HeroCarousel` (3 task slides + actions card), sliding `layoutId` availability toggle, bold bordered KPI/module cards, `ScrollReveal` |
+| **Volunteer Tasks (`/dashboard/volunteer/tasks`)** | `teal_pulse` | `AnimatedTabs`, `SkeletonList`, `motion.article layout` with `AnimatePresence` popLayout slide on accept/update |
+| **Volunteer Field Support (`/dashboard/volunteer/field-support`)** | `teal_pulse` | Animated observation checklist `AnimatedProgressBar`, `SkeletonList`, staggered observation cards |
+| **Volunteer Shelters (`/dashboard/volunteer/shelters`)** | `shelter` | `SkeletonCards`, `CapacityRing`, `AnimatedProgressBar`, staggered amenity pills |
+| **Rescue Overview (`/dashboard/rescue`)** | `radar` (subtle, calm) | Calm `.fc-brutal-card-static*` borders (no hover lift), `CountUpNumber` metrics |
+| **Rescue Assigned (`/dashboard/rescue/assignments`)** | `radar` (subtle, calm) | Calm `.fc-brutal-card-static*` borders (no hover lift), `WorkflowStepCards` (calm compact) inside `EmergencyStatusTracker`, `SkeletonList`, quick fade Resolve confirmation dialog |
+| **Rescue Readiness (`/dashboard/rescue/readiness`)** | `radar` (subtle, restrained) | `SkeletonCards`, sliding `layoutId` readiness highlight |
+| **Rescue History (`/dashboard/rescue/history`)** | `radar` (subtle, restrained) | `SkeletonList`, staggered `motion.tr` rows |
+| **Admin Overview (`/dashboard/admin`)** | `analytics` | `HeroCarousel` (4 ops slides + actions card), bold bordered `StatCard`s (amber/red on pending/critical), mono eyebrows, `CountUpNumber` KPIs, `ScrollReveal` module grid, `PartnerMarquee` (`Demonstration data`) |
+| **Admin Analytics (`/dashboard/admin/analytics`)** | `analytics` | `SkeletonCharts`, `CountUpNumber` KPIs, `ScrollReveal` chart rows, `AnimatedTabs` geo toggle, first-render-only Recharts animations |
+| **Admin Incidents (`/dashboard/admin/incidents`)** | `analytics` | `AnimatedTabs` quick filters, draggable category chips, `AnimatePresence` AI triage/duplicate panel, animated action modal |
+| **Admin Emergencies (`/dashboard/admin/emergencies`)** | `analytics` | `AnimatedTabs` quick filters, `SkeletonList`, `AnimatePresence` AI priority panel |
+| **Admin Teams (`/dashboard/admin/teams`)** | `radar` | `AnimatePresence` create form, `SkeletonCards`, staggered team cards |
+| **Admin Volunteers (`/dashboard/admin/volunteers`)** | `teal_pulse` | `AnimatedTabs`, `SkeletonList`, staggered roster cards |
+| **Admin Alerts (`/dashboard/admin/alerts`)** | `signal` | `AnimatePresence` alert form, `SkeletonList`, sliding alert cards |
+| **Admin Official Info (`/dashboard/admin/official-info`)** | `signal` | `AnimatePresence` form, `SkeletonList` |
+| **Admin Shelters (`/dashboard/admin/shelters`)** | `shelter` | `AnimatePresence` form, `SkeletonCards`, `CapacityRing`, `AnimatedProgressBar` |
+| **Admin Users (`/dashboard/admin/users`)** | `analytics` | `SkeletonList`, staggered `motion.tr` rows |
+| **Admin Audit (`/dashboard/admin/audit`)** | `analytics` | `AnimatedTabs`, `SkeletonList`, staggered `motion.tr` rows |
+| **3D Flood Basin Twin (`/3d-basin`)** | `water` (subtle) | `PageShell` entrance (existing Three.js basin scene untouched) |
+| **AI Assistant & Live Voice (`/assistant`)** | `calm` | `AnimatedTabs` chat/voice switcher, sliding message bubbles, 3-dot typing indicator, live mic `scaleY` waveform bars, animated `AiFallbackNotice` |
+| **Notifications (`/notifications`)** | `signal` (subtle) | `AnimatedTabs`, `CountUpNumber` unread count, `SkeletonList`, drag-to-mark-read swipe cards |
+| **Profile (`/profile`)** | `calm` | `PageShell` calm scene, animated `SuccessCheck` on save, Reduce motion toggle + Enable animations button |
+| **App Shell (`DashboardLayout`, `PublicLayout`)** | global | `AlertTicker` above sticky header, `ScrollProgressBar` under header, floating `BackToTopButton` with progress ring, Admin `EventMegaMenu` (Operations/People/Information), sliding active nav underline (`ActiveUnderlineNavLink`), sliding sidebar indicator, smooth mobile drawer, bell shake + badge pop, header `MotionToggleButton`, dismissible `MotionDisabledBanner` |
